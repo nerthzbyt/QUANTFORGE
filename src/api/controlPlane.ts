@@ -109,15 +109,13 @@ async function fetchJson<T>(endpoint: string): Promise<T> {
 
   try {
     const res = await fetch(url, { signal: controller.signal });
-    clearTimeout(timeoutId);
-
     if (!res.ok) {
       throw new ApiError(res.status, `HTTP ${res.status}: ${res.statusText}`);
     }
 
     const contentType = res.headers.get("content-type");
     if (contentType && contentType.includes("application/json")) {
-      return res.json() as T;
+      return (await res.json()) as T;
     }
 
     // Handle JSONL or plain text
@@ -129,12 +127,13 @@ async function fetchJson<T>(endpoint: string): Promise<T> {
       return text as unknown as T;
     }
   } catch (err) {
-    clearTimeout(timeoutId);
     if (err instanceof ApiError) throw err;
     if (err instanceof Error && err.name === "AbortError") {
       throw new ApiError(408, "Request timeout");
     }
-    throw new ApiError(0, (err as Error).message || "Network error");
+    throw new ApiError(0, err instanceof Error ? err.message : "Network error");
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
