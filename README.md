@@ -1,3 +1,7 @@
+# NERTZ Control Plane — QuantForge Dashboard
+
+> Real-time control-plane visibility · liquidity monitoring · React + TypeScript
+
 > **Current checkout — scope and status:** This branch contains a React/TypeScript/Vite control-plane dashboard, with health, configuration, liquidity and event views backed by an external API (`VITE_CONTROL_PLANE_URL`, default `http://127.0.0.1:8787`). The TSM research material below describes an earlier or planned product scope; it is retained for reference, not a claim that the current checkout implements or validates those features. No standalone trading engine, live execution, profitability, or production readiness is asserted by this README.
 
 # QuantForge·TSM
