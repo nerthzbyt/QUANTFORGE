@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { CONTROL_PLANE_URL, type LiquidityCandidate } from "../api/controlPlane";
 import { useHealth, useConfig, useLiquidity, useEvents } from "../hooks/useControlPlane";
 import { Header } from "../components/Header";
 import { SymbolSelector } from "../components/SymbolSelector";
@@ -20,14 +21,15 @@ export function DashboardView() {
 
   // Determine control plane status
   const controlPlaneStatus: "online" | "degraded" | "offline" | "unknown" = 
-    healthQuery.isSuccess ? "online" :
+    healthQuery.isSuccess ? (healthQuery.data.ok ? "online" : "degraded") :
     healthQuery.isError ? "offline" :
     "unknown";
 
   // Get best venue for depth visualization
-  const bestVenue = liquidityQuery.data?.reduce((best, curr) => 
-    (!best || curr.spreadBps < best.spreadBps) ? curr : best
-  , undefined);
+  const bestVenue = liquidityQuery.data?.candidates.reduce<LiquidityCandidate | undefined>(
+    (best, curr) => (!best || curr.spreadBps < best.spreadBps) ? curr : best,
+    undefined
+  );
 
   return (
     <>
@@ -104,7 +106,7 @@ export function DashboardView() {
                   CONTROL PLANE UNAVAILABLE
                 </div>
                 <div className="mt-1 font-mono text-[11px] text-fog-500">
-                  Cannot connect to http://127.0.0.1:8787
+                  Cannot connect to {CONTROL_PLANE_URL}
                 </div>
               </div>
               <button 

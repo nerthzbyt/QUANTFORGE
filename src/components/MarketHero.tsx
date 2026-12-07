@@ -1,6 +1,6 @@
 import React from "react";
 import { fmtPrice, fmtBps } from "../lib/utils";
-import type { LiquidityResponse } from "../api/controlPlane";
+import type { LiquidityResponse, LiquidityCandidate } from "../api/controlPlane";
 
 interface MarketHeroProps {
   symbol: string;
@@ -11,11 +11,10 @@ interface MarketHeroProps {
 export function MarketHero({ symbol, data, isStale = false }: MarketHeroProps) {
   // Find best venue by spread from candidates
   const candidates = data?.candidates || [];
-  const bestVenue = candidates.length > 0 
-    ? candidates.reduce((best, curr) => 
-        (!best || curr.spreadBps < best.spreadBps) ? curr : best
-      , undefined as typeof candidates[0])
-    : undefined;
+  const bestVenue = candidates.reduce<LiquidityCandidate | undefined>(
+    (best, curr) => (!best || curr.spreadBps < best.spreadBps) ? curr : best,
+    undefined
+  );
 
   if (!bestVenue) {
     return (
@@ -94,6 +93,7 @@ function venueDisplayName(venue: string): string {
 
 function formatTs(ts: number | string): string {
   const num = typeof ts === "string" ? parseFloat(ts) : ts;
-  if (isNaN(num)) return "N/A";
-  return new Date(num).toISOString().slice(11, 23);
+  const date = new Date(num);
+  if (!Number.isFinite(date.getTime())) return "N/A";
+  return date.toISOString().slice(11, 23);
 }
