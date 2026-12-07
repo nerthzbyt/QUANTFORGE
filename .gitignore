@@ -1,4 +1,3 @@
-```gitignore
 # Dependencies
 node_modules/
 
@@ -35,7 +34,7 @@ __pycache__/
 *.pyd
 .Python
 *.so
-.Pytest_cache/
+.pytest_cache/
 
 # Node.js (if applicable)
 npm-debug.log*
@@ -60,4 +59,3 @@ Thumbs.db
 *.tar.gz
 *.tar.bz2
 *.tar.xz
-```
